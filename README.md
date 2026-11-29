@@ -4,7 +4,8 @@ Interactive version of the sector momentum backtest from our Financial Modeling 
 Change the number of sectors held, the momentum lookback, the transaction costs, the cash filter or the
 evaluation window, and see the resulting performance against SPY and an equal-weight sector portfolio.
 
-**Live app:** <https://YOUR-APP.streamlit.app> <!-- replace after deployment -->
+**Live app:** <https://sector-momentum-app-h8uwjgjfxbgpzxmmbp8yfk.streamlit.app/>  
+**Source code:** <https://github.com/Mou2110/sector-momentum-app>
 
 ## Run locally
 
