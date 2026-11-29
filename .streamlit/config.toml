@@ -1,0 +1,3 @@
+[theme]
+# light theme so the matplotlib charts (white background) match the page
+base = "light"

@@ -66,7 +66,10 @@ st.title("Sector Momentum Strategy")
 st.markdown(
     f"Each month we rank the 9 US sector ETFs by their past {lookback}-1 month return and hold the "
     f"top {n_top} with equal weights in the following month. Transaction costs of {cost_bps} bps "
-    f"are charged on turnover. Change the settings in the sidebar and all results update live."
+    f"are charged on turnover"
+    + (", and selected sectors with negative momentum are replaced by T-bills (cash filter on). "
+       if cash_filter else ". ")
+    + "Change the settings in the sidebar and all results update live."
 )
 st.caption(f"Evaluation window: {first:%b %Y} to {last:%b %Y} ({len(simple)} months)")
 
@@ -75,11 +78,11 @@ st.caption(f"Evaluation window: {first:%b %Y} to {last:%b %Y} ({len(simple)} mon
 net, spy = table["Strategy (net)"], table["SPY"]
 c1, c2, c3 = st.columns(3)
 c1.metric("Ann. return (net)", f"{net['Ann. average return']:.2%}",
-          f"{net['Ann. average return'] - spy['Ann. average return']:+.2%} vs. SPY ({spy['Ann. average return']:.2%})")
+          f"{(net['Ann. average return'] - spy['Ann. average return'])*100:+.2f} pp vs. SPY ({spy['Ann. average return']:.2%})")
 c2.metric("Sharpe ratio (net)", f"{net['Sharpe ratio']:.2f}",
           f"{net['Sharpe ratio'] - spy['Sharpe ratio']:+.2f} vs. SPY ({spy['Sharpe ratio']:.2f})")
 c3.metric("Max drawdown (net)", f"{net['Max drawdown']:.2%}",
-          f"{net['Max drawdown'] - spy['Max drawdown']:+.2%} vs. SPY ({spy['Max drawdown']:.2%})",
+          f"{(net['Max drawdown'] - spy['Max drawdown'])*100:+.2f} pp vs. SPY ({spy['Max drawdown']:.2%})",
           delta_color="inverse")
 
 
