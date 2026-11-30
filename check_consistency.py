@@ -18,6 +18,7 @@ EXPECTED = {
     "Annual turnover":             [5.35, 5.35, np.nan, np.nan],   # "about 535%"
     "Annual cost drag":            [0.0054, 0.0054, np.nan, np.nan],  # "about 0.54%"
 }
+COLS = ["Strategy (gross)", "Strategy (net)", "SPY", "Equal-weight (gross)"]
 PCT_ROWS = {"Ann. average return", "Ann. volatility", "Max drawdown",
             "Alpha (ann., vs. SPY)", "Annual turnover", "Annual cost drag"}
 # allowed absolute difference: 0.05 percentage points or 0.01 for ratios (rounding);
@@ -38,7 +39,7 @@ def main():
     print(f"Strategy months: {idx[0]:%b %Y} to {idx[-1]:%b %Y} ({len(idx)} months, expected 321)\n")
 
     table = performance_table(bt)
-    cols = list(table.columns)
+    cols = COLS                            # notebook columns (EW benchmark is gross there)
     n_fail = 0
     print(f"{'':30s}" + "".join(f"{c:>26s}" for c in cols))
     for row, exp in EXPECTED.items():

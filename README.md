@@ -29,7 +29,7 @@ python check_consistency.py
 2. Signal: 12-1 momentum, the return from month end t-12 to t-1 (lookback adjustable; skipping the most recent month can be switched off in the app, which uses the return up to month end t instead).
 3. At each month end t the sectors are ranked and the top 3 are bought with equal weights and held during month t+1 (no look-ahead).
 4. Optional cash filter: a selected sector with negative momentum is replaced by cash earning the 3-month T-bill rate (^IRX).
-5. Transaction costs: turnover (from drifted to new target weights) x cost in bps / 10,000, subtracted from the monthly return; trades into and out of cash are free.
+5. Transaction costs: turnover (from drifted to new target weights) x cost in bps / 10,000, subtracted from the monthly return; trades into and out of cash are free. The same rule is applied to the equal-weight benchmark (monthly rebalancing back to 1/9), which the app shows gross and net; SPY is buy-and-hold without costs.
 
 ## Calculation conventions
 

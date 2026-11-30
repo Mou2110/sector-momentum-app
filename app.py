@@ -111,11 +111,13 @@ shown = pd.DataFrame({c: [fmt_cell(r, table.loc[r, c]) for r in table.index] for
 st.table(shown)
 st.caption("All measures are calculated on monthly log returns, ln(1 + R). Means x 12, volatility x sqrt(12), "
            "alpha x 12, beta not annualized. Sharpe ratio uses the 3-month T-bill rate. "
-           "Information ratio = 12 x mean(r - SPY) / (sqrt(12) x std(r - SPY)).")
+           "Information ratio = 12 x mean(r - SPY) / (sqrt(12) x std(r - SPY)). "
+           "The equal-weight portfolio is rebalanced to 1/9 each month; its net returns carry the same "
+           "transaction costs as the strategy. SPY is buy-and-hold, so no costs are charged.")
 
 
 # ----- 4. Cumulative performance and 5. drawdowns -----
-COLORS = {"Strategy (net)": "#1f4e79", "SPY": "#c0504d", "Equal-weight sectors": "#7f7f7f"}
+COLORS = {"Strategy (net)": "#1f4e79", "SPY": "#c0504d", "Equal-weight (net)": "#7f7f7f"}
 series = list(COLORS)
 
 wealth = s.wealth_index(simple[series])
