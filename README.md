@@ -1,7 +1,7 @@
 # Sector Momentum Strategy: Streamlit App
 
 Interactive version of the sector momentum backtest from our Financial Modeling group assignment (Nova SBE).
-Change the number of sectors held, the momentum lookback, the transaction costs, the cash filter or the
+Change the number of sectors held, the momentum lookback, whether the most recent month is skipped, the transaction costs, the cash filter or the
 evaluation window, and see the resulting performance against SPY and an equal-weight sector portfolio.
 
 **Live app:** <https://sector-momentum-app-h8uwjgjfxbgpzxmmbp8yfk.streamlit.app/>  
@@ -26,7 +26,7 @@ python check_consistency.py
 ## The strategy in five lines
 
 1. Universe: the 9 Select Sector SPDR ETFs (XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY); benchmarks SPY and an equal-weight portfolio of the 9 sectors (rebalanced monthly).
-2. Signal: 12-1 momentum, the return from month end t-12 to t-1 (lookback adjustable, the most recent month is always skipped).
+2. Signal: 12-1 momentum, the return from month end t-12 to t-1 (lookback adjustable; skipping the most recent month can be switched off in the app, which uses the return up to month end t instead).
 3. At each month end t the sectors are ranked and the top 3 are bought with equal weights and held during month t+1 (no look-ahead).
 4. Optional cash filter: a selected sector with negative momentum is replaced by cash earning the 3-month T-bill rate (^IRX).
 5. Transaction costs: turnover (from drifted to new target weights) x cost in bps / 10,000, subtracted from the monthly return; trades into and out of cash are free.

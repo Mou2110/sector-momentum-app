@@ -38,15 +38,20 @@ except Exception as err:  # network problems, Yahoo rate limits, missing tickers
 st.sidebar.header("Strategy settings")
 n_top = st.sidebar.slider("Number of sectors held", 1, 5, s.N_TOP)
 lookback = st.sidebar.slider("Lookback (months)", 3, 12, s.LOOKBACK,
-                             help=f"Momentum from month t-lookback to t-{s.SKIP}; "
-                                  f"the most recent month is always skipped.")
+                             help="Momentum from month end t-lookback to month end t-1 "
+                                  "(or to month end t if the most recent month is not skipped).")
+skip_last = st.sidebar.toggle("Skip most recent month", value=True,
+                              help="Classic 12-1 momentum leaves out the last month, because returns "
+                                   "tend to partly reverse over one month (short-term reversal). "
+                                   "Turn it off to use the full lookback up to month end t.")
+skip = s.SKIP if skip_last else 0
 cost_bps = st.sidebar.slider("Transaction cost per trade (bps)", 0, 100, s.COST_BPS)
 cash_filter = st.sidebar.toggle("Cash filter", value=False,
                                 help="A selected sector with negative momentum is replaced "
                                      "by cash earning the 3-month T-bill rate.")
 
 # the first strategy month depends on the lookback, so the year list is built from a dry run
-full = s.run_backtest(close, n_top, lookback, s.SKIP, cost_bps, cash_filter)
+full = s.run_backtest(close, n_top, lookback, skip, cost_bps, cash_filter)
 years = sorted(set(full["simple"].index.year))
 start_year = st.sidebar.selectbox("Start of evaluation window", ["Full sample"] + years[:-1],
                                   help="The backtest always uses the full history; "
@@ -54,7 +59,7 @@ start_year = st.sidebar.selectbox("Start of evaluation window", ["Full sample"] 
 if start_year == "Full sample":
     bt = full
 else:
-    bt = s.run_backtest(close, n_top, lookback, s.SKIP, cost_bps, cash_filter, start_year=start_year)
+    bt = s.run_backtest(close, n_top, lookback, skip, cost_bps, cash_filter, start_year=start_year)
 
 simple = bt["simple"]
 table = s.performance_table(bt)
@@ -64,7 +69,10 @@ first, last = simple.index[0], simple.index[-1]
 # ----- 1. Title and short description -----
 st.title("Sector Momentum Strategy")
 st.markdown(
-    f"Each month we rank the 9 US sector ETFs by their past {lookback}-1 month return and hold the "
+    f"Each month we rank the 9 US sector ETFs by their past "
+    + (f"{lookback}-1 month return (most recent month skipped)" if skip
+       else f"{lookback}-month return (most recent month included)")
+    + f" and hold the "
     f"top {n_top} with equal weights in the following month. Transaction costs of {cost_bps} bps "
     f"are charged on turnover"
     + (", and selected sectors with negative momentum are replaced by T-bills (cash filter on). "
