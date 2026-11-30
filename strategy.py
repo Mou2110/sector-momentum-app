@@ -222,10 +222,15 @@ def run_backtest(close, n_top=N_TOP, lookback=LOOKBACK, skip=SKIP, cost_bps=COST
     extra["ew_turnover"], extra["ew_cost"] = tc_ew["turnover"], tc_ew["cost"]
     rf_s = rf.reindex(tc.index)
 
+    # latest decision: signal and weights at the last month end, held in the month after the sample
+    latest = {"date": res["weights"].index[-1],
+              "signal": momentum_signal(rets, lookback, skip).iloc[-1],
+              "weights": res["weights"].iloc[-1]}
+
     if start_year is not None:
         keep = simple.index.year >= start_year
         simple, extra, rf_s = simple[keep], extra[keep], rf_s[keep]
-    return {"simple": simple, "rf": rf_s, "extra": extra}
+    return {"simple": simple, "rf": rf_s, "extra": extra, "latest": latest}
 
 
 def performance_table(bt):
