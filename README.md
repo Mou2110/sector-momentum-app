@@ -45,7 +45,7 @@ python check_consistency.py
 
 | File | Content |
 |---|---|
-| `app.py` | Streamlit app (inputs, table, charts) |
+| `app.py` | Streamlit app (settings, key figures, current portfolio, interactive Altair charts, tables) |
 | `strategy.py` | Data download, strategy, transaction costs and performance measures, copied from the notebook |
 | `check_consistency.py` | Runs the default backtest and prints the results next to the notebook values |
 | `requirements.txt` | Python dependencies |
