@@ -204,14 +204,22 @@ def run_backtest(close, n_top=N_TOP, lookback=LOOKBACK, skip=SKIP, cost_bps=COST
                             cash_filter=cash_filter, rf=rf_cash)
     tc = turnover_costs(res, rets, rf=rf_cash, cost_bps=cost_bps)
 
+    # Equal-weight benchmark with the same cost rule: rebalanced to 1/9 every month, so the
+    # drift away from 1/9 is traded back (first month: bought from cash, like the strategy)
+    w_ew = pd.DataFrame(1 / len(TICKERS), index=tc.index, columns=list(TICKERS))
+    tc_ew = turnover_costs({"held": w_ew, "returns": ew_sectors.reindex(tc.index)}, rets,
+                           cost_bps=cost_bps)
+
     # simple monthly returns, all on the strategy's months (Feb 2000 onwards for 12-1)
     simple = pd.DataFrame({
         "Strategy (gross)": tc["strategy_gross"],
         "Strategy (net)": tc["strategy_net"],
         "SPY": spy,
-        "Equal-weight sectors": ew_sectors,
+        "Equal-weight (gross)": tc_ew["strategy_gross"],
+        "Equal-weight (net)": tc_ew["strategy_net"],
     }).reindex(tc.index)
     extra = tc[["turnover", "cost", "holdings"]].copy()
+    extra["ew_turnover"], extra["ew_cost"] = tc_ew["turnover"], tc_ew["cost"]
     rf_s = rf.reindex(tc.index)
 
     if start_year is not None:
@@ -248,6 +256,9 @@ def performance_table(bt):
         if name.startswith("Strategy"):
             col["Annual turnover"] = PERIODS * bt["extra"]["turnover"].mean()
             col["Annual cost drag"] = PERIODS * bt["extra"]["cost"].mean()
+        elif name.startswith("Equal-weight"):
+            col["Annual turnover"] = PERIODS * bt["extra"]["ew_turnover"].mean()
+            col["Annual cost drag"] = PERIODS * bt["extra"]["ew_cost"].mean()
         table[name] = col
     return pd.DataFrame(table)
 
